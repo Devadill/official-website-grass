@@ -17,6 +17,7 @@ import { clientIp, hashIp } from '@/lib/request';
 import { hashPassword, verifyPassword } from '@/lib/password';
 import { exec, one } from '@/lib/db';
 import { passwordSchema } from '@/lib/validation';
+import { verifyTurnstileToken } from '@/lib/turnstile';
 
 export type FormState = { error?: string; ok?: string; temporaryPassword?: string } | undefined;
 
@@ -35,6 +36,9 @@ export async function loginAction(_prev: FormState, formData: FormData): Promise
   if (!parsed.success) return { error: GENERIC };
 
   const ip = await clientIp();
+  const turnstileOk = await verifyTurnstileToken(formData.get('cf-turnstile-response'), ip, 'login');
+  if (!turnstileOk) return { error: 'Verifikasi keamanan gagal. Muat ulang halaman lalu coba lagi.' };
+
   const ipOk = await hitRateLimit(`login:ip:${ip}`, 20, 15 * 60);
   const userOk = await hitRateLimit(`login:user:${parsed.data.username.toLowerCase()}`, 5, 15 * 60);
   if (!ipOk || !userOk) return { error: 'Terlalu banyak percobaan. Coba lagi dalam 15 menit.' };

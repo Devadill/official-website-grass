@@ -1,6 +1,14 @@
-# PMR Wira SMKN 2 Banyumas: v2.5.0
+# PMR Wira SMKN 2 Banyumas: v2.5.1
 
 Situs publik dan admin inti, dibangun dengan Next.js (App Router), TypeScript, Tailwind CSS, dan MySQL.
+
+## Update patch v2.5.1
+
+- **Turnstile:** login admin menampilkan widget dengan action `login`; server memverifikasi token ke Siteverify beserta action dan hostname yang diizinkan (`TURNSTILE_HOSTNAMES`), lalu menolak login bila gagal atau konfigurasi hilang. Token di-reset setelah percobaan gagal.
+- **Cloudflare proxy:** aplikasi mendukung `CF-Connecting-IP` pada mode `TRUST_PROXY_MODE=cloudflare`; sumber IP non-Cloudflare ditolak untuk keperluan atribusi. Jalur `x-forwarded-for` tetap hanya dapat dipakai bila `TRUSTED_PROXY_IPS` dikonfigurasi secara eksplisit.
+- **Cloudflare R2:** saat `R2_ENABLED=1`, unggahan disalin ke bucket R2 privat dan disimpan lokal sebagai rollback. Setelah unggah, `HeadObject` memastikan ukuran objek cocok. Baca gambar mencoba R2 lalu fallback lokal; penghapusan membersihkan R2 dan lokal. URL publik tetap `/media/<filename>`.
+- **Origin dan WAF:** DNS, proxy, pembatasan origin, serta aturan WAF dikelola di Cloudflare/DomCloud. Akses origin sebaiknya dibatasi ke jaringan/proxy tepercaya; Cloudflare Access tidak termasuk patch ini.
+- **Operasional:** semua kredensial Turnstile (`TURNSTILE_SECRET`)/R2 dan koneksi database berasal dari environment; `TURNSTILE_HOSTNAMES` production hanya berisi hostname produksi. Jadikan `.env` berisi mode staging, uji login dan unggah serta verifikasi isi R2 sebelum produksi.
 
 ## Update v2.5.0 — Audit v2.0.0 sampai v2.5.0
 

@@ -1,15 +1,28 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useEffect, useRef } from 'react';
 import { changePasswordAction, loginAction, type FormState } from './actions';
 import { Alert } from '@/components/alert';
 import { Icon } from '@/components/icons';
+import { Turnstile, type TurnstileHandle } from '@/components/turnstile';
 
 const input = 'mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink shadow-sm placeholder:text-muted/60';
 const label = 'block text-[11px] font-bold uppercase tracking-[0.1em] text-muted/80';
 
 export function LoginForm() {
   const [state, action, pending] = useActionState<FormState, FormData>(loginAction, undefined);
+  const turnstile = useRef<TurnstileHandle>(null);
+  const submitted = useRef(false);
+
+  useEffect(() => {
+    if (pending) {
+      submitted.current = true;
+    } else if (submitted.current) {
+      submitted.current = false;
+      turnstile.current?.reset();
+    }
+  }, [pending]);
+
   return (
     <form action={action} className="space-y-4">
       {state?.error && <Alert>{state.error}</Alert>}
@@ -21,6 +34,7 @@ export function LoginForm() {
         <label htmlFor="password" className={label}>Password</label>
         <input id="password" name="password" type="password" required autoComplete="current-password" maxLength={200} className={input} placeholder="••••••••••••" />
       </div>
+      <Turnstile ref={turnstile} />
       <button type="submit" disabled={pending} className="btn-primary w-full disabled:cursor-wait disabled:opacity-60">
         <Icon name="login" className="h-4 w-4" />
         {pending ? 'Memproses…' : 'Masuk'}
