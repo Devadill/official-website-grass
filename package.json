@@ -1,0 +1,57 @@
+{
+  "name": "website-pmr-v2",
+  "version": "2.5.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.9.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "db:migrate": "node --env-file-if-exists=.env scripts/migrate.mjs",
+    "db:prune": "node --env-file-if-exists=.env scripts/prune-database.mjs",
+    "db:verify-backup": "node --env-file-if-exists=.env scripts/verify-backup.mjs",
+    "db:create-admin": "node --env-file-if-exists=.env scripts/create-admin.mjs",
+    "db:migrate-legacy": "node --env-file-if-exists=.env scripts/migrate-legacy.mjs",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.1.0",
+    "@fontsource-variable/plus-jakarta-sans": "^5.1.0",
+    "bcryptjs": "^2.4.3",
+    "mysql2": "^3.11.5",
+    "next": "15.5.29",
+    "qrcode": "^1.5.4",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "sanitize-html": "^2.13.1",
+    "sharp": "^0.35.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/typography": "^0.5.15",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^22.9.0",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/sanitize-html": "^2.13.0",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.5.34",
+    "tailwindcss": "^3.4.14",
+    "typescript": "^5.6.3",
+    "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "sharp@0.35.6": true,
+    "sharp@0.33.5": true
+  },
+  "overrides": {
+    "postcss": "^8.5.34",
+    "postcss-selector-parser": "^6.1.6"
+  }
+}
