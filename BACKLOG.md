@@ -6,19 +6,25 @@ Ringkasan rencana dan status fitur.
 
 ### Prioritas rendah
 
-- **Berita kesehatan v2.5:** pilih provider API.
+- **Berita kesehatan v3.0:** pilih provider API.
 - **i18n:** pilih bahasa dan cakupan terjemahan; UI saat ini berbahasa Indonesia.
 - **Linter:** tambahkan konfigurasi dan skrip `lint`.
 
-### Rencana v2.6
+### Rencana v2.5.1
 
-- **Cloudflare:** pasang DNS/proxy dan WAF; batasi akses origin bila memungkinkan, percayai IP hanya dari proxy tepercaya.
-- **Turnstile:** verifikasi token server-side pada login admin; kegagalan harus menolak login.
-- **Cloudflare R2:** pindahkan gambar ke bucket privat; pertahankan URL `/media/<filename>`, verifikasi salinan dan siapkan rollback lokal.
+- **Cloudflare:** aktifkan DNS/proxy dan WAF, batasi origin, serta lakukan staging.
+- **Turnstile:** isi `TURNSTILE_SECRET` dan `TURNSTILE_HOSTNAMES` pada environment staging/produksi.
+- **Cloudflare R2:** siapkan bucket privat dan kredensial, aktifkan `R2_ENABLED=1`, lalu verifikasi salinan dan fallback lokal.
 - **Batas:** Cloudflare Access tidak termasuk.
-- **Operasional:** simpan kredensial melalui environment; dokumentasikan konfigurasi dan uji di staging sebelum produksi.
+- **Operasional:** jangan commit kredensial; uji staging sebelum produksi.
 
 ## Selesai
+
+### Patch v2.5.1
+
+- **Proxy Cloudflare:** mode `TRUST_PROXY_MODE=cloudflare` menggunakan `CF-Connecting-IP`; proxy lain memerlukan `TRUSTED_PROXY_IPS`.
+- **Turnstile:** login admin memuat widget action `login`, memverifikasi token/action/hostname server-side, menolak login bila gagal, dan me-reset widget setelah percobaan gagal.
+- **Cloudflare R2:** unggahan mendukung bucket privat, URL tetap `/media/<filename>`, fallback lokal, penghapusan dua penyimpanan, dan verifikasi ukuran objek.
 
 ### Audit v2.5
 

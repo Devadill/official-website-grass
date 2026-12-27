@@ -110,14 +110,16 @@ Catatan: hash password bcrypt dari v1 dipertahankan dan di-rehash ke scrypt saat
 
 ## Deploy ke DomCloud
 
-Deploy memakai `domcloud.yml` di root repo. Sebelum deploy, unggah arsip rilis v2.5.0 ke DomCloud dan ganti nilai `source` pada konfigurasi dengan URL arsip terbaru dari panel; URL yang tersimpan di repo saat ini menunjuk arsip upload rilis sebelumnya. Satu kali deploy menjalankan seluruh rangkaian: menyiapkan `.env`, install dependensi, typecheck, tes, build, migrasi, verifikasi skema, bootstrap admin, lalu `npm prune --omit=dev`.
+Deploy memakai `domcloud.yml` di root repo. Untuk rilis v2.5.1, unggah arsip rilis terbaru ke DomCloud dan isi `source` dengan URL arsip dari panel. Satu kali deploy menjalankan seluruh rangkaian: menyiapkan `.env`, install dependensi, typecheck, tes, build, migrasi, verifikasi skema, bootstrap admin, lalu `npm prune --omit=dev`.
 
-1. Siapkan aplikasi Node.js LTS (Node 22.9 atau lebih baru) dan MySQL di DomCloud, lalu arahkan domain ke aplikasi dan aktifkan HTTPS.
-2. Buat database MySQL v2 baru dan user aplikasi. Jangan gunakan database `grass_db` lama. Sesuaikan `source`, host, username, dan nama database di `domcloud.yml` dengan yang diberikan panel.
+1. Siapkan aplikasi Node.js LTS (Node 22.9 atau lebih baru) dan MySQL di DomCloud. Tetapkan `grass.devadill.me` sebagai domain aplikasi, arahkan DNS/proxy Cloudflare ke origin yang benar, dan pastikan HTTPS aktif sebelum menerima trafik. Perbarui hostname yang diizinkan pada konfigurasi Cloudflare Turnstile.
+2. Buat database MySQL v2 dan user aplikasi pada target production yang sudah diverifikasi. Jangan gunakan database `grass_db` lama. Isi `source`, host, username, dan nama database yang disediakan panel; jangan mengubah konfigurasi database tanpa backup dan verifikasi target.
 3. Variabel yang ditulis `domcloud.yml` ke `.env` saat deploy:
    - `DATABASE_URL`: dibentuk dari `MYPASSWD` panel; `URL()` meng-encode password sehingga karakter khusus tetap aman.
    - `IP_HASH_SALT`: dibuat sekali dengan `openssl rand -hex 32` dan disimpan di `$HOME/.config/pmr-ip-hash-salt`, sehingga stabil antar deploy.
-   - `TRUST_PROXY=1`, `NODE_ENV=production`, dan `NEXT_PUBLIC_SITE_URL=https://$DOMAIN`. URL ini harus benar saat build karena dipakai metadata, robots, dan sitemap.
+   - `TRUST_PROXY=1`, `NODE_ENV=production`, dan `NEXT_PUBLIC_SITE_URL=https://grass.devadill.me`. URL kanonis ini harus benar saat build karena dipakai metadata, robots, dan sitemap.
+   - `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET`, dan `TURNSTILE_HOSTNAMES=grass.devadill.me` harus cocok dengan konfigurasi Turnstile production; jangan memakai hostname staging.
+   - Bila `R2_ENABLED=1`, seluruh variabel kredensial R2 harus diisi melalui environment DomCloud, bukan disimpan di repository.
    - `UPLOAD_DIR=$HOME/storage/pmr-uploads` dan `BACKUP_DIR=$HOME/storage/pmr-backups`: di luar `public_html` agar tidak hilang saat deploy berikutnya.
 4. `npm ci --include=dev` wajib memakai `--include=dev`. Bila `NODE_ENV=production`, `npm ci` melewatkan `typescript`, `tailwindcss`, dan `postcss` sehingga `npm run build` gagal dengan `Module not found`.
 5. Migrasi `npm run db:migrate` bersifat idempoten dan dijalankan setiap deploy. Langkah berikutnya memverifikasi tabel `articles`, `article_comments`, `media_usages`, `galleries`, `activities`, `article_revisions`, `members`, `settings`, `attendance_sessions`, `attendance_records`, `inventory_items`, `inventory_batches`, dan `inventory_movements`, serta kolom `activities.gallery_id`, `members.tenure_start`/`tenure_end`, `attendance_records.ip_hash`, `page_views.view_date`, dan `audit_logs.details`; deploy digagalkan bila skema belum lengkap.
